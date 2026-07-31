@@ -1,0 +1,1441 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>School Subjects - English Learning Game</title>
+<link href="https://fontsource.org/nunito/700.css" rel="stylesheet">
+<link href="https://fontsource.org/nunito/400.css" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Nunito',sans-serif;background:#e8f4f8;overflow-x:hidden;min-height:100vh}
+.bg-school{position:fixed;top:0;left:0;width:100%;height:100%;background:url('https://image.qwenlm.ai/public_source/d7f4e73a-891e-46cf-ab01-5eb9dd970d99/1e4f580f5-a0dc-48d8-9dbe-da7dce5a7819.png') center/cover no-repeat;z-index:-1}
+.bg-school::after{content:'';position:absolute;top:0;left:0;width:100%;height:100%;background:rgba(232,244,248,.55)}
+.score-bar{position:fixed;top:0;right:0;left:0;height:56px;background:linear-gradient(135deg,#667eea 0%,#4a90d9 100%);display:flex;align-items:center;justify-content:space-between;padding:0 20px;z-index:100;color:#fff;font-weight:700;font-size:18px;box-shadow:0 2px 10px rgba(0,0,0,.2)}
+.menu-btn{background:none;border:none;color:#fff;font-size:28px;cursor:pointer;padding:8px 12px;border-radius:8px;transition:.3s}
+.menu-btn:hover{background:rgba(255,255,255,.2)}
+.score-display{display:flex;align-items:center;gap:8px;font-size:20px}
+.score-num{background:rgba(255,255,255,.25);padding:4px 16px;border-radius:20px;font-size:22px}
+.sidebar{position:fixed;top:56px;left:-280px;width:280px;height:calc(100vh - 56px);background:linear-gradient(180deg,#1a1a2e 0%,#16213e 100%);z-index:99;transition:left .3s ease;overflow-y:auto;padding:20px 0}
+.sidebar.open{left:0}
+.sidebar-overlay{position:fixed;top:56px;left:0;width:100%;height:calc(100vh - 56px);background:rgba(0,0,0,.5);z-index:98;display:none}
+.sidebar-overlay.show{display:block}
+.sidebar-title{color:#fff;text-align:center;font-size:20px;margin-bottom:20px;padding:0 20px}
+.nav-item{display:flex;align-items:center;gap:12px;padding:14px 24px;color:#ccc;font-size:16px;font-weight:700;cursor:pointer;transition:.3s;border-left:4px solid transparent}
+.nav-item:hover{background:rgba(255,255,255,.1);color:#fff;border-left-color:#667eea}
+.nav-item.active{background:rgba(102,126,234,.2);color:#fff;border-left-color:#667eea}
+.nav-icon{font-size:22px;width:32px;text-align:center}
+.main-content{margin-top:56px;padding:20px;min-height:calc(100vh - 56px)}
+.screen{display:none;animation:fadeIn .5s ease}
+.screen.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes bounceIn{0%{transform:scale(.3);opacity:0}50%{transform:scale(1.05)}70%{transform:scale(.95)}100%{transform:scale(1);opacity:1}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+@keyframes floatTitle{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes letterFloat{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-6px) rotate(2deg)}}
+@keyframes rocketFly{0%{transform:translateY(0)}100%{transform:translateY(-300px)}}
+@keyframes starGlow{0%,100%{filter:drop-shadow(0 0 10px #ffd700)}50%{filter:drop-shadow(0 0 30px #ffd700)}}
+.bounce-in{animation:bounceIn .6s ease}
+.pulse{animation:pulse .5s ease}
+.shake{animation:shake .5s ease}
+.float-title{animation:floatTitle 3s ease-in-out infinite}
+
+.home-hero{text-align:center;padding:40px 20px}
+.home-hero h1{font-size:clamp(32px,6vw,52px);color:#fff;text-shadow:2px 3px 6px rgba(0,0,0,.4);margin-bottom:10px}
+.home-hero p{font-size:clamp(16px,3vw,22px);color:#fff;text-shadow:1px 2px 4px rgba(0,0,0,.4);margin-bottom:30px}
+.home-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px;max-width:1000px;margin:0 auto}
+.home-card{background:rgba(255,255,255,.95);border-radius:16px;padding:20px;text-align:center;cursor:pointer;transition:.3s;box-shadow:0 4px 15px rgba(0,0,0,.1);border:3px solid transparent;backdrop-filter:blur(8px)}
+.home-card:hover{transform:translateY(-4px);box-shadow:0 8px 25px rgba(0,0,0,.15);border-color:#667eea}
+.home-card-icon{font-size:40px;margin-bottom:8px}
+.home-card-title{font-size:16px;font-weight:700;color:#333}
+.home-card-desc{font-size:12px;color:#888;margin-top:4px}
+
+.section-header{display:flex;align-items:center;gap:12px;margin-bottom:24px;flex-wrap:wrap}
+.back-btn{background:#fff;border:2px solid #667eea;color:#667eea;padding:8px 16px;border-radius:10px;font-family:'Nunito';font-weight:700;font-size:14px;cursor:pointer;transition:.3s;display:flex;align-items:center;gap:6px}
+.back-btn:hover{background:#667eea;color:#fff}
+.section-title{font-size:clamp(22px,4vw,32px);color:#333;font-weight:700}
+
+.flashcard-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:24px;max-width:1100px;margin:0 auto}
+.flashcard{aspect-ratio:1/1;width:100%;max-width:260px;perspective:1000px;cursor:pointer;margin:0 auto}
+.flashcard-inner{position:relative;width:100%;height:100%;transition:transform .6s;transform-style:preserve-3d}
+.flashcard.flipped .flashcard-inner{transform:rotateY(180deg)}
+.flashcard-front,.flashcard-back{position:absolute;width:100%;height:100%;backface-visibility:hidden;border-radius:20px;overflow:hidden;box-shadow:0 6px 20px rgba(0,0,0,.15)}
+.flashcard-front{background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;gap:10px}
+.flashcard-front img{width:55%;height:55%;max-width:160px;max-height:160px;object-fit:contain}
+.flashcard-front .word{font-size:clamp(22px,3.2vw,28px);font-weight:700;color:#333;text-align:center}
+.flashcard-front .transcription{font-size:clamp(16px,2.2vw,19px);color:#666;font-weight:600}
+.flashcard-back{background:#fff;transform:rotateY(180deg);display:flex;align-items:center;justify-content:center;padding:20px}
+.flashcard-back .translation{font-size:clamp(20px,3.2vw,28px);font-weight:700;color:#333;text-align:center;word-break:break-word;line-height:1.25;max-width:100%}
+
+.unscramble-container{max-width:700px;margin:0 auto;text-align:center}
+.unscramble-image{width:160px;height:160px;object-fit:contain;margin-bottom:16px}
+.unscramble-letters{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-bottom:20px;min-height:70px;padding:12px}
+.unscramble-letter{width:64px;height:64px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:700;color:#fff;box-shadow:0 6px 0 rgba(0,0,0,.2),0 8px 16px rgba(0,0,0,.2);cursor:pointer;transition:.2s;user-select:none;text-shadow:1px 2px 2px rgba(0,0,0,.3);animation:letterFloat 3s ease-in-out infinite}
+.unscramble-letter:nth-child(8n+1){background:linear-gradient(135deg,#ff6b6b,#ee5253)}
+.unscramble-letter:nth-child(8n+2){background:linear-gradient(135deg,#ffa502,#e67e22)}
+.unscramble-letter:nth-child(8n+3){background:linear-gradient(135deg,#ffd32a,#f39c12);color:#5d4037;text-shadow:1px 2px 2px rgba(255,255,255,.3)}
+.unscramble-letter:nth-child(8n+4){background:linear-gradient(135deg,#2ed573,#27ae60)}
+.unscramble-letter:nth-child(8n+5){background:linear-gradient(135deg,#1e90ff,#2980b9)}
+.unscramble-letter:nth-child(8n+6){background:linear-gradient(135deg,#5352ed,#3742fa)}
+.unscramble-letter:nth-child(8n+7){background:linear-gradient(135deg,#ff6b9d,#e84393)}
+.unscramble-letter:nth-child(8n){background:linear-gradient(135deg,#00d2d3,#01a3a4)}
+.unscramble-letter:hover:not(.used){transform:translateY(-6px) scale(1.08);box-shadow:0 10px 0 rgba(0,0,0,.2),0 14px 20px rgba(0,0,0,.25)}
+.unscramble-letter:active:not(.used){transform:translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,.2),0 4px 8px rgba(0,0,0,.2)}
+.unscramble-letter.used{opacity:.2;cursor:default;pointer-events:none;transform:scale(.9)}
+.unscramble-answer-area{background:#fff;border-radius:16px;padding:16px;min-height:80px;margin-bottom:20px;box-shadow:0 4px 12px rgba(0,0,0,.08);border:3px dashed #667eea;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center}
+.unscramble-answer-area.empty-hint{border-color:#ddd}
+.unscramble-answer-slot{width:56px;height:56px;background:linear-gradient(135deg,#667eea,#4a90d9);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:700;color:#fff;cursor:pointer;transition:.2s;box-shadow:0 4px 0 rgba(0,0,0,.2);text-shadow:1px 2px 2px rgba(0,0,0,.3)}
+.unscramble-answer-slot:hover{transform:translateY(-3px);box-shadow:0 7px 0 rgba(0,0,0,.2)}
+.unscramble-translation{font-size:16px;color:#888;margin-bottom:4px}
+.unscramble-transcription{font-size:14px;color:#aaa;margin-bottom:20px}
+.unscramble-controls{display:flex;gap:12px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+.unscramble-counter{font-size:18px;font-weight:700;color:#333;margin-top:16px}
+.unscramble-answer{font-size:18px;font-weight:700;margin-top:8px}
+
+.ws-container{max-width:600px;margin:0 auto;text-align:center}
+.ws-grid{display:inline-grid;grid-template-columns:repeat(10,1fr);gap:2px;background:#fff;padding:12px;border-radius:12px;box-shadow:0 4px 15px rgba(0,0,0,.1);margin-bottom:20px}
+.ws-cell{width:clamp(28px,5vw,40px);height:clamp(28px,5vw,40px);display:flex;align-items:center;justify-content:center;font-size:clamp(14px,2.5vw,18px);font-weight:700;color:#333;background:#f0f0f0;border-radius:6px;cursor:pointer;transition:.2s;user-select:none}
+.ws-cell:hover{background:#d0e0ff}
+.ws-cell.selected{background:#667eea;color:#fff}
+.ws-cell.found{background:#27ae60;color:#fff}
+.ws-words{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:16px}
+.ws-word{padding:6px 16px;background:#fff;border-radius:20px;font-weight:700;color:#333;font-size:14px;box-shadow:0 2px 6px rgba(0,0,0,.08)}
+.ws-word.found{text-decoration:line-through;color:#27ae60;background:#e8f8f0}
+
+.bingo-container{max-width:700px;margin:0 auto;text-align:center}
+.bingo-play-btn{background:linear-gradient(135deg,#f093fb,#f5576c);color:#fff;border:none;width:80px;height:80px;border-radius:50%;font-size:36px;cursor:pointer;transition:.3s;margin-bottom:24px;box-shadow:0 4px 15px rgba(245,87,108,.3)}
+.bingo-play-btn:hover{transform:scale(1.1)}
+.bingo-play-btn:active{transform:scale(.95)}
+.bingo-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+.bingo-card{aspect-ratio:1;background:#fff;border-radius:12px;overflow:hidden;cursor:pointer;transition:.3s;box-shadow:0 2px 8px rgba(0,0,0,.1);border:3px solid transparent;display:flex;align-items:center;justify-content:center}
+.bingo-card:hover{transform:translateY(-2px);box-shadow:0 4px 12px rgba(0,0,0,.15)}
+.bingo-card img{width:80%;height:80%;object-fit:contain}
+.bingo-card.correct{border-color:#27ae60;background:#e8f8f0}
+.bingo-card.wrong{border-color:#e74c3c}
+.bingo-status{font-size:20px;font-weight:700;color:#333;margin-top:12px}
+.bingo-bingo{font-size:36px;font-weight:700;color:#f5576c;animation:pulse 1s infinite}
+
+.quiz-container{max-width:600px;margin:0 auto;text-align:center}
+.quiz-progress{font-size:16px;color:#888;margin-bottom:16px;font-weight:700}
+.quiz-image{width:180px;height:180px;object-fit:contain;margin-bottom:16px}
+.quiz-question{font-size:22px;font-weight:700;color:#333;margin-bottom:24px}
+.quiz-options{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.quiz-option{background:#fff;border:3px solid #e0e0e0;border-radius:12px;padding:16px;font-family:'Nunito';font-weight:700;font-size:16px;cursor:pointer;transition:.3s;color:#333}
+.quiz-option:hover:not(.disabled){border-color:#667eea;background:#f0f4ff}
+.quiz-option.correct{border-color:#27ae60;background:#e8f8f0;color:#27ae60}
+.quiz-option.wrong{border-color:#e74c3c;background:#fdeaea;color:#e74c3c}
+.quiz-option.disabled{cursor:default;opacity:.7}
+.quiz-next{background:linear-gradient(135deg,#667eea,#4a90d9);color:#fff;border:none;padding:12px 32px;border-radius:12px;font-family:'Nunito';font-weight:700;font-size:16px;cursor:pointer;transition:.3s;margin-top:20px;display:none}
+.quiz-next.show{display:inline-block}
+
+.pair-container{max-width:900px;margin:0 auto}
+.pair-columns{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}
+.pair-col{display:flex;flex-direction:column;gap:12px}
+.pair-item{background:#fff;border-radius:16px;cursor:pointer;transition:.3s;box-shadow:0 2px 8px rgba(0,0,0,.08);border:3px solid transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;gap:8px;min-height:110px}
+.pair-item:hover:not(.matched){border-color:#667eea;transform:translateY(-2px)}
+.pair-item.selected{border-color:#f1c40f;background:#fffde7}
+.pair-item.matched{border-color:#27ae60;background:#e8f8f0;cursor:default;opacity:.7}
+.pair-item img{width:60px;height:60px;object-fit:contain}
+.pair-item .pair-label{font-weight:700;font-size:clamp(13px,2vw,17px);color:#333;text-align:center}
+.pair-item .pair-sound-icon{font-size:44px}
+.pair-item.wrong-match{animation:shake .5s}
+
+.write-container{max-width:600px;margin:0 auto;text-align:center}
+.write-image{width:160px;height:160px;object-fit:contain;margin-bottom:12px}
+.write-hint{font-size:28px;font-weight:700;color:#333;letter-spacing:4px;margin-bottom:8px}
+.write-translation{font-size:16px;color:#888;margin-bottom:4px}
+.write-transcription{font-size:14px;color:#aaa;margin-bottom:20px}
+.write-input{border:3px solid #ddd;border-radius:12px;padding:12px 20px;font-family:'Nunito';font-size:20px;width:100%;max-width:400px;text-align:center;transition:.3s;font-weight:700}
+.write-input:focus{outline:none;border-color:#667eea}
+.write-input.correct{border-color:#27ae60;background:#e8f8f0;color:#27ae60}
+.write-input.wrong{border-color:#e74c3c;background:#fdeaea;color:#e74c3c}
+.write-counter{font-size:18px;font-weight:700;color:#333;margin-top:16px}
+.write-answer{font-size:18px;font-weight:700;color:#e74c3c;margin-top:8px}
+
+.speak-container{max-width:600px;margin:0 auto;text-align:center}
+.speak-card{background:#fff;border-radius:20px;padding:30px;box-shadow:0 4px 20px rgba(0,0,0,.1);margin-bottom:20px}
+.speak-image{width:180px;height:180px;object-fit:contain;margin-bottom:16px}
+.speak-word{font-size:32px;font-weight:700;color:#333}
+.speak-transcription{font-size:16px;color:#888;margin-bottom:4px}
+.speak-translation{font-size:18px;color:#667eea;font-weight:700;margin-bottom:20px}
+.mic-btn{background:linear-gradient(135deg,#f093fb,#f5576c);color:#fff;border:none;width:90px;height:90px;border-radius:50%;font-size:40px;cursor:pointer;transition:.3s;margin-bottom:16px;box-shadow:0 4px 15px rgba(245,87,108,.3)}
+.mic-btn:hover{transform:scale(1.1)}
+.mic-btn.recording{animation:pulse 1s infinite}
+.speak-status{font-size:18px;font-weight:700;color:#333;margin-bottom:20px;min-height:28px}
+.speak-tips{background:#f8f9fa;border-radius:12px;padding:20px;text-align:left;margin-bottom:20px}
+.speak-tips h3{font-size:16px;color:#333;margin-bottom:12px}
+.speak-tips ul{list-style:none;padding:0}
+.speak-tips li{padding:6px 0;font-size:14px;color:#555;border-bottom:1px solid #eee}
+.speak-tips li:last-child{border-bottom:none}
+.speak-next{background:linear-gradient(135deg,#667eea,#4a90d9);color:#fff;border:none;padding:12px 32px;border-radius:12px;font-family:'Nunito';font-weight:700;font-size:16px;cursor:pointer;transition:.3s}
+
+.check-btn{background:linear-gradient(135deg,#667eea,#4a90d9);color:#fff;border:none;padding:12px 32px;border-radius:12px;font-family:'Nunito';font-weight:700;font-size:16px;cursor:pointer;transition:.3s;margin-top:16px}
+.check-btn:hover{transform:translateY(-2px);box-shadow:0 4px 15px rgba(102,126,234,.4)}
+.result-text{font-size:20px;font-weight:700;color:#333;margin-top:16px;text-align:center}
+
+.diagram-container{max-width:900px;margin:0 auto}
+.diagram-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:20px;margin-bottom:20px}
+.diagram-item{background:#fff;border-radius:16px;padding:16px;text-align:center;box-shadow:0 4px 12px rgba(0,0,0,.08);transition:.3s}
+.diagram-item img{width:100%;max-width:140px;height:140px;object-fit:contain;margin-bottom:12px}
+.diagram-input{border:2px solid #ddd;border-radius:8px;padding:8px 12px;font-family:'Nunito';font-size:16px;width:100%;text-align:center;transition:.3s;font-weight:700}
+.diagram-input:focus{outline:none;border-color:#667eea}
+.diagram-input.correct{border-color:#27ae60;background:#e8f8f0;color:#27ae60}
+.diagram-input.wrong{border-color:#e74c3c;background:#fdeaea;color:#e74c3c}
+
+.memory-container{max-width:700px;margin:0 auto}
+.memory-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+.memory-card{aspect-ratio:1;perspective:1000px;cursor:pointer}
+.memory-card-inner{position:relative;width:100%;height:100%;transition:transform .5s;transform-style:preserve-3d}
+.memory-card.flipped .memory-card-inner{transform:rotateY(180deg)}
+.memory-card-front,.memory-card-back{position:absolute;width:100%;height:100%;backface-visibility:hidden;border-radius:12px;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(0,0,0,.1)}
+.memory-card-front{background:linear-gradient(135deg,#667eea,#4a90d9);color:#fff;font-size:40px}
+.memory-card-back{background:#fff;transform:rotateY(180deg);overflow:hidden;padding:8px}
+.memory-card-back img{width:80%;height:80%;object-fit:contain}
+.memory-card-back .memory-word{font-size:clamp(14px,2.5vw,20px);font-weight:700;color:#333;text-align:center}
+.memory-card.matched .memory-card-inner{transform:rotateY(180deg)}
+.memory-card.matched .memory-card-back{border:3px solid #27ae60;background:#e8f8f0}
+.memory-card.matched{pointer-events:none}
+
+.rocket-container{max-width:800px;margin:0 auto}
+.rocket-scene{position:relative;background:linear-gradient(180deg,#0a0e27 0%,#1a1a3e 50%,#2d3561 100%);border-radius:16px;height:400px;overflow:hidden;margin-bottom:20px;box-shadow:0 4px 20px rgba(0,0,0,.3)}
+.rocket{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);font-size:60px;transition:bottom 1s ease}
+.star{position:absolute;top:30px;right:30px;font-size:50px;animation:starGlow 2s ease-in-out infinite}
+.rocket-progress{position:absolute;left:20px;top:50%;transform:translateY(-50%);width:40px;height:300px;background:rgba(255,255,255,.1);border-radius:20px;overflow:hidden}
+.rocket-progress-fill{position:absolute;bottom:0;width:100%;background:linear-gradient(180deg,#ffd700,#ff6b6b);transition:height 1s ease;border-radius:20px}
+.rocket-question{background:#fff;border-radius:16px;padding:20px;text-align:center;box-shadow:0 4px 12px rgba(0,0,0,.08)}
+.rocket-question img{width:120px;height:120px;object-fit:contain;margin-bottom:12px}
+.rocket-question-text{font-size:20px;font-weight:700;color:#333;margin-bottom:16px}
+.rocket-options{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.rocket-option{background:#fff;border:3px solid #e0e0e0;border-radius:12px;padding:12px;font-family:'Nunito';font-weight:700;font-size:16px;cursor:pointer;transition:.3s;color:#333}
+.rocket-option:hover:not(.disabled){border-color:#667eea;background:#f0f4ff}
+.rocket-option.correct{border-color:#27ae60;background:#e8f8f0;color:#27ae60}
+.rocket-option.wrong{border-color:#e74c3c;background:#fdeaea;color:#e74c3c}
+.rocket-option.disabled{cursor:default;opacity:.7}
+
+.modal-overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.6);z-index:200;display:none;align-items:center;justify-content:center;padding:20px}
+.modal-overlay.show{display:flex}
+.modal{background:#fff;border-radius:20px;padding:40px;text-align:center;max-width:450px;width:100%;animation:bounceIn .5s ease}
+.modal-icon{font-size:60px;margin-bottom:16px}
+.modal-title{font-size:28px;font-weight:700;color:#333;margin-bottom:8px}
+.modal-text{font-size:16px;color:#666;margin-bottom:16px}
+.modal-score{font-size:24px;font-weight:700;color:#667eea;margin-bottom:24px}
+.modal-btn{background:linear-gradient(135deg,#667eea,#4a90d9);color:#fff;border:none;padding:12px 32px;border-radius:12px;font-family:'Nunito';font-weight:700;font-size:16px;cursor:pointer;transition:.3s}
+.modal-btn:hover{transform:translateY(-2px)}
+
+@media(max-width:600px){
+  .home-grid{grid-template-columns:repeat(2,1fr);gap:10px}
+  .home-card{padding:14px}
+  .home-card-icon{font-size:30px}
+  .home-card-title{font-size:14px}
+  .bingo-grid{grid-template-columns:repeat(2,1fr)}
+  .quiz-options,.rocket-options{grid-template-columns:1fr}
+  .pair-columns{grid-template-columns:1fr;gap:16px}
+  .flashcard-grid{grid-template-columns:repeat(2,1fr);gap:16px}
+  .ws-cell{width:28px;height:28px;font-size:14px}
+  .sidebar{width:260px;left:-260px}
+  .unscramble-letter{width:52px;height:52px;font-size:26px}
+  .unscramble-answer-slot{width:46px;height:46px;font-size:22px}
+  .memory-grid{grid-template-columns:repeat(3,1fr)}
+  .diagram-grid{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+<div class="bg-school"></div>
+
+<div class="score-bar">
+  <button class="menu-btn" onclick="toggleMenu()">☰</button>
+  <div class="score-display">⭐ Очки: <span class="score-num" id="totalScore">0</span></div>
+</div>
+
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleMenu()"></div>
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-title">📚 Меню заданий</div>
+  <div class="nav-item active" data-screen="home" onclick="showScreen('home')">
+    <span class="nav-icon">🏠</span> Главная
+  </div>
+  <div class="nav-item" data-screen="flashcards" onclick="showScreen('flashcards')">
+    <span class="nav-icon">🃏</span> Флешкарточки
+  </div>
+  <div class="nav-item" data-screen="unscramble" onclick="showScreen('unscramble')">
+    <span class="nav-icon">🔀</span> Unscramble
+  </div>
+  <div class="nav-item" data-screen="wordsearch" onclick="showScreen('wordsearch')">
+    <span class="nav-icon">🔍</span> Вордсерч
+  </div>
+  <div class="nav-item" data-screen="audiobingo" onclick="showScreen('audiobingo')">
+    <span class="nav-icon">🎵</span> Аудио Бинго
+  </div>
+  <div class="nav-item" data-screen="quiz" onclick="showScreen('quiz')">
+    <span class="nav-icon">❓</span> Квиз
+  </div>
+  <div class="nav-item" data-screen="matching" onclick="showScreen('matching')">
+    <span class="nav-icon">🔗</span> Сопоставление
+  </div>
+  <div class="nav-item" data-screen="pairing" onclick="showScreen('pairing')">
+    <span class="nav-icon">🎧</span> Найди пару
+  </div>
+  <div class="nav-item" data-screen="writing" onclick="showScreen('writing')">
+    <span class="nav-icon">📝</span> Напиши
+  </div>
+  <div class="nav-item" data-screen="speaking" onclick="showScreen('speaking')">
+    <span class="nav-icon">🎤</span> Задание на спикинг
+  </div>
+  <div class="nav-item" data-screen="diagram" onclick="showScreen('diagram')">
+    <span class="nav-icon">🏷️</span> Labelled Diagram
+  </div>
+  <div class="nav-item" data-screen="memory" onclick="showScreen('memory')">
+    <span class="nav-icon">🧠</span> Игра на память
+  </div>
+  <div class="nav-item" data-screen="rocket" onclick="showScreen('rocket')">
+    <span class="nav-icon">🚀</span> Запуск ракеты
+  </div>
+</nav>
+
+<div class="main-content">
+  <div class="screen active" id="screen-home">
+    <div class="home-hero">
+      <h1 class="float-title">🎓 School Subjects</h1>
+      <p>Изучай английские школьные предметы играючи!</p>
+    </div>
+    <div class="home-grid">
+      <div class="home-card bounce-in" onclick="showScreen('flashcards')" style="animation-delay:.1s">
+        <div class="home-card-icon">🃏</div>
+        <div class="home-card-title">Флешкарточки</div>
+        <div class="home-card-desc">Переворачивай и учись</div>
+      </div>
+      <div class="home-card bounce-in" onclick="showScreen('unscramble')" style="animation-delay:.2s">
+        <div class="home-card-icon">🔀</div>
+        <div class="home-card-title">Unscramble</div>
+        <div class="home-card-desc">Собери слово из букв</div>
+      </div>
+      <div class="home-card bounce-in" onclick="showScreen('wordsearch')" style="animation-delay:.3s">
+        <div class="home-card-icon">🔍</div>
+        <div class="home-card-title">Вордсерч</div>
+        <div class="home-card-desc">Найди слова</div>
+      </div>
+      <div class="home-card bounce-in" onclick="showScreen('audiobingo')" style="animation-delay:.4s">
+        <div class="home-card-icon">🎵</div>
+        <div class="home-card-title">Аудио Бинго</div>
+        <div class="home-card-desc">Слушай и выбирай</div>
+      </div>
+      <div class="home-card bounce-in" onclick="showScreen('quiz')" style="animation-delay:.5s">
+        <div class="home-card-icon">❓</div>
+        <div class="home-card-title">Квиз</div>
+        <div class="home-card-desc">Проверь знания</div>
+      </div>
+      <div class="home-card bounce-in" onclick="showScreen('matching')" style="animation-delay:.6s">
+        <div class="home-card-icon">🔗</div>
+        <div class="home-card-title">Сопоставление</div>
+        <div class="home-card-desc">Соедини пары</div>
+      </div>
+      <div class="home-card bounce-in" onclick="showScreen('pairing')" style="animation-delay:.7s">
+        <div class="home-card-icon">🎧</div>
+        <div class="home-card-title">Найди пару</div>
+        <div class="home-card-desc">Звук и картинка</div>
+      </div>
+      <div class="home-card bounce-in" onclick="showScreen('writing')" style="animation-delay:.8s">
+        <div class="home-card-icon">📝</div>
+        <div class="home-card-title">Напиши</div>
+        <div class="home-card-desc">Напиши слово</div>
+      </div>
+      <div class="home-card bounce-in" onclick="showScreen('speaking')" style="animation-delay:.9s">
+        <div class="home-card-icon">🎤</div>
+        <div class="home-card-title">Спикинг</div>
+        <div class="home-card-desc">Произнеси слово</div>
+      </div>
+      <div class="home-card bounce-in" onclick="showScreen('diagram')" style="animation-delay:1s">
+        <div class="home-card-icon">🏷️</div>
+        <div class="home-card-title">Labelled Diagram</div>
+        <div class="home-card-desc">Подпиши предметы</div>
+      </div>
+      <div class="home-card bounce-in" onclick="showScreen('memory')" style="animation-delay:1.1s">
+        <div class="home-card-icon">🧠</div>
+        <div class="home-card-title">Игра на память</div>
+        <div class="home-card-desc">Найди все пары</div>
+      </div>
+      <div class="home-card bounce-in" onclick="showScreen('rocket')" style="animation-delay:1.2s">
+        <div class="home-card-icon">🚀</div>
+        <div class="home-card-title">Запуск ракеты</div>
+        <div class="home-card-desc">Долети до звезды</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="screen" id="screen-flashcards">
+    <div class="section-header">
+      <button class="back-btn" onclick="showScreen('home')">← Назад в меню</button>
+      <h2 class="section-title">🃏 Флешкарточки</h2>
+    </div>
+    <div class="flashcard-grid" id="flashcardGrid"></div>
+  </div>
+
+  <div class="screen" id="screen-unscramble">
+    <div class="section-header">
+      <button class="back-btn" onclick="showScreen('home')">← Назад в меню</button>
+      <h2 class="section-title">🔀 Unscramble</h2>
+    </div>
+    <div class="unscramble-container" id="unscrambleContainer"></div>
+  </div>
+
+  <div class="screen" id="screen-wordsearch">
+    <div class="section-header">
+      <button class="back-btn" onclick="showScreen('home')">← Назад в меню</button>
+      <h2 class="section-title">🔍 Вордсерч</h2>
+    </div>
+    <div class="ws-container">
+      <div class="ws-grid" id="wsGrid"></div>
+      <div class="ws-words" id="wsWords"></div>
+      <div class="result-text" id="wsResult"></div>
+    </div>
+  </div>
+
+  <div class="screen" id="screen-audiobingo">
+    <div class="section-header">
+      <button class="back-btn" onclick="showScreen('home')">← Назад в меню</button>
+      <h2 class="section-title">🎵 Аудио Бинго</h2>
+    </div>
+    <div class="bingo-container">
+      <button class="bingo-play-btn" id="bingoPlayBtn" onclick="playBingoWord()">🔊</button>
+      <div class="bingo-grid" id="bingoGrid"></div>
+      <div class="bingo-status" id="bingoStatus">Нажми 🔊 чтобы услышать слово</div>
+    </div>
+  </div>
+
+  <div class="screen" id="screen-quiz">
+    <div class="section-header">
+      <button class="back-btn" onclick="showScreen('home')">← Назад в меню</button>
+      <h2 class="section-title">❓ Квиз</h2>
+    </div>
+    <div class="quiz-container" id="quizContainer"></div>
+  </div>
+
+  <div class="screen" id="screen-matching">
+    <div class="section-header">
+      <button class="back-btn" onclick="showScreen('home')">← Назад в меню</button>
+      <h2 class="section-title">🔗 Сопоставление</h2>
+    </div>
+    <div class="pair-container">
+      <div class="pair-columns">
+        <div class="pair-col" id="matchLeft"></div>
+        <div class="pair-col" id="matchRight"></div>
+      </div>
+      <div class="result-text" id="matchResult"></div>
+    </div>
+  </div>
+
+  <div class="screen" id="screen-pairing">
+    <div class="section-header">
+      <button class="back-btn" onclick="showScreen('home')">← Назад в меню</button>
+      <h2 class="section-title">🎧 Найди пару</h2>
+    </div>
+    <div class="pair-container">
+      <div class="pair-columns">
+        <div class="pair-col" id="pairLeft"></div>
+        <div class="pair-col" id="pairRight"></div>
+      </div>
+      <div class="result-text" id="pairResult"></div>
+    </div>
+  </div>
+
+  <div class="screen" id="screen-writing">
+    <div class="section-header">
+      <button class="back-btn" onclick="showScreen('home')">← Назад в меню</button>
+      <h2 class="section-title">📝 Напиши</h2>
+    </div>
+    <div class="write-container" id="writeContainer"></div>
+  </div>
+
+  <div class="screen" id="screen-speaking">
+    <div class="section-header">
+      <button class="back-btn" onclick="showScreen('home')">← Назад в меню</button>
+      <h2 class="section-title">🎤 Задание на спикинг</h2>
+    </div>
+    <div class="speak-container" id="speakContainer"></div>
+  </div>
+
+  <div class="screen" id="screen-diagram">
+    <div class="section-header">
+      <button class="back-btn" onclick="showScreen('home')">← Назад в меню</button>
+      <h2 class="section-title">🏷️ Labelled Diagram</h2>
+    </div>
+    <div class="diagram-container">
+      <p style="text-align:center;margin-bottom:20px;font-size:16px;color:#666">Подпиши каждый предмет на английском языке:</p>
+      <div class="diagram-grid" id="diagramGrid"></div>
+      <div style="text-align:center"><button class="check-btn" onclick="checkDiagram()">Проверить</button></div>
+      <div class="result-text" id="diagramResult"></div>
+    </div>
+  </div>
+
+  <div class="screen" id="screen-memory">
+    <div class="section-header">
+      <button class="back-btn" onclick="showScreen('home')">← Назад в меню</button>
+      <h2 class="section-title">🧠 Игра на память</h2>
+    </div>
+    <div class="memory-container">
+      <p style="text-align:center;margin-bottom:20px;font-size:16px;color:#666">Найди все пары: слово + картинка</p>
+      <div class="memory-grid" id="memoryGrid"></div>
+      <div class="result-text" id="memoryResult"></div>
+    </div>
+  </div>
+
+  <div class="screen" id="screen-rocket">
+    <div class="section-header">
+      <button class="back-btn" onclick="showScreen('home')">← Назад в меню</button>
+      <h2 class="section-title">🚀 Запуск ракеты</h2>
+    </div>
+    <div class="rocket-container">
+      <div class="rocket-scene" id="rocketScene">
+        <div class="star">⭐</div>
+        <div class="rocket-progress">
+          <div class="rocket-progress-fill" id="rocketProgressFill" style="height:0%"></div>
+        </div>
+        <div class="rocket" id="rocket">🚀</div>
+      </div>
+      <div class="rocket-question" id="rocketQuestion"></div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <div class="modal-icon" id="modalIcon">🎉</div>
+    <div class="modal-title" id="modalTitle">Отлично!</div>
+    <div class="modal-text" id="modalText">Ты молодец!</div>
+    <div class="modal-score" id="modalScore">+10 очков</div>
+    <button class="modal-btn" onclick="closeModal()">Продолжить</button>
+  </div>
+</div>
+
+<script>
+const SUBJECTS = [
+  {id:'english', word:'English', transcription:'[ɪŋɡlɪʃ]', translation:'Английский язык', image:'https://image.qwenlm.ai/public_source/d7f4e73a-891e-46cf-ab01-5eb9dd970d99/1d230ed93-a6ad-4619-bfc0-9c4d64a991fa.png', category:'arts'},
+  {id:'maths', word:'Maths', transcription:'[mæθs]', translation:'Математика', image:'https://image.qwenlm.ai/public_source/d7f4e73a-891e-46cf-ab01-5eb9dd970d99/1b24ccb2d-f6ba-427d-b583-8c4d60445f8b.png', category:'sciences'},
+  {id:'geography', word:'Geography', transcription:'[dʒiˈɒɡrəfi]', translation:'География', image:'https://image.qwenlm.ai/public_source/d7f4e73a-891e-46cf-ab01-5eb9dd970d99/1fdce02b9-3d0e-454c-adf9-f6d10555d56b.png', category:'sciences'},
+  {id:'pe', word:'PE', transcription:'[ˌpiːˈiː]', translation:'Физкультура', image:'https://image.qwenlm.ai/public_source/d7f4e73a-891e-46cf-ab01-5eb9dd970d99/1f47db60d-8caf-416c-93a0-790bd8aa83f5.png', category:'arts'},
+  {id:'history', word:'History', transcription:'[ˈhɪstri]', translation:'История', image:'https://image.qwenlm.ai/public_source/d7f4e73a-891e-46cf-ab01-5eb9dd970d99/1daba7a66-f55b-4c2e-8adf-786ac05c3624.png', category:'arts'},
+  {id:'science', word:'Science', transcription:'[ˈsaɪəns]', translation:'Наука', image:'https://image.qwenlm.ai/public_source/d7f4e73a-891e-46cf-ab01-5eb9dd970d99/1fdce02b9-3d0e-454c-adf9-f6d10555d56b.png', category:'sciences'},
+  {id:'art', word:'Art', transcription:'[ɑːt]', translation:'Искусство', image:'https://image.qwenlm.ai/public_source/d7f4e73a-891e-46cf-ab01-5eb9dd970d99/191f3a250-dd33-4a51-9e83-4e5072500b5b.png', category:'arts'},
+  {id:'music', word:'Music', transcription:'[ˈmjuːzɪk]', translation:'Музыка', image:'https://image.qwenlm.ai/public_source/d7f4e73a-891e-46cf-ab01-5eb9dd970d99/162d3618a-1da0-48cd-be78-81f330eee174.png', category:'arts'}
+];
+
+let totalScore = 0;
+let currentScreen = 'home';
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function addScore(n) {
+  totalScore += n;
+  document.getElementById('totalScore').textContent = totalScore;
+}
+
+function speak(text) {
+  if ('speechSynthesis' in window) {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'en-GB';
+    u.rate = 0.85;
+    speechSynthesis.speak(u);
+  }
+}
+
+function toggleMenu() {
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('sidebarOverlay').classList.toggle('show');
+}
+
+function showScreen(name) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + name).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.querySelector(`.nav-item[data-screen="${name}"]`).classList.add('active');
+  currentScreen = name;
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sidebarOverlay').classList.remove('show');
+  
+  if (name === 'flashcards') initFlashcards();
+  else if (name === 'unscramble') initUnscramble();
+  else if (name === 'wordsearch') initWordSearch();
+  else if (name === 'audiobingo') initAudioBingo();
+  else if (name === 'quiz') initQuiz();
+  else if (name === 'matching') initMatching();
+  else if (name === 'pairing') initPairing();
+  else if (name === 'writing') initWriting();
+  else if (name === 'speaking') initSpeaking();
+  else if (name === 'diagram') initDiagram();
+  else if (name === 'memory') initMemory();
+  else if (name === 'rocket') initRocket();
+}
+
+function showResult(icon, text, score) {
+  document.getElementById('modalIcon').textContent = icon;
+  document.getElementById('modalTitle').textContent = 'Результат';
+  document.getElementById('modalText').textContent = text;
+  document.getElementById('modalScore').textContent = '+' + score + ' очков';
+  document.getElementById('modalOverlay').classList.add('show');
+}
+
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('show');
+}
+
+// ===== FLASHCARDS =====
+function initFlashcards() {
+  const grid = document.getElementById('flashcardGrid');
+  grid.innerHTML = '';
+  SUBJECTS.forEach((s, i) => {
+    const card = document.createElement('div');
+    card.className = 'flashcard bounce-in';
+    card.style.animationDelay = (i * 0.08) + 's';
+    card.innerHTML = `
+      <div class="flashcard-inner">
+        <div class="flashcard-front">
+          <img src="${s.image}" alt="${s.word}">
+          <div class="word">${s.word}</div>
+          <div class="transcription">${s.transcription}</div>
+        </div>
+        <div class="flashcard-back">
+          <div class="translation">${s.translation}</div>
+        </div>
+      </div>`;
+    card.addEventListener('click', () => {
+      if (!card.classList.contains('flipped')) {
+        card.classList.add('flipped');
+        speak(s.word);
+        addScore(1);
+      } else {
+        card.classList.remove('flipped');
+      }
+    });
+    grid.appendChild(card);
+  });
+}
+
+// ===== UNSCRAMBLE =====
+let unscrambleOrder = [];
+let unscrambleIndex = 0;
+let unscrambleCorrect = 0;
+let unscrambleCurrent = [];
+let unscrambleLetters = [];
+
+function initUnscramble() {
+  unscrambleOrder = shuffle([...SUBJECTS]);
+  unscrambleIndex = 0;
+  unscrambleCorrect = 0;
+  renderUnscrambleCard();
+}
+
+function renderUnscrambleCard() {
+  const container = document.getElementById('unscrambleContainer');
+  if (unscrambleIndex >= unscrambleOrder.length) {
+    container.innerHTML = `<div class="bounce-in"><div style="font-size:60px;margin-bottom:16px">🔀</div><div style="font-size:28px;font-weight:700;color:#333;margin-bottom:8px">Все слова собраны!</div><div style="font-size:20px;color:#667eea;font-weight:700">Правильно: ${unscrambleCorrect} из ${unscrambleOrder.length}</div></div>`;
+    return;
+  }
+  const s = unscrambleOrder[unscrambleIndex];
+  unscrambleCurrent = [];
+  unscrambleLetters = shuffle(s.word.split('').map((l, idx) => ({letter: l, idx: idx, used: false})));
+  
+  container.innerHTML = `
+    <img class="unscramble-image" src="${s.image}" alt="${s.word}">
+    <div class="unscramble-translation">${s.translation}</div>
+    <div class="unscramble-transcription">${s.transcription}</div>
+    <div class="unscramble-answer-area empty-hint" id="unscrambleAnswerArea"></div>
+    <div class="unscramble-letters" id="unscrambleLetters"></div>
+    <div class="unscramble-controls">
+      <button class="check-btn" onclick="checkUnscramble()">Проверить</button>
+      <button class="check-btn" style="background:linear-gradient(135deg,#f093fb,#f5576c)" onclick="resetUnscramble()">🔄 Сброс</button>
+    </div>
+    <div class="unscramble-counter">Правильно: ${unscrambleCorrect} из ${unscrambleOrder.length}</div>
+    <div class="unscramble-answer" id="unscrambleAnswer"></div>`;
+  
+  renderUnscrambleLetters();
+  renderUnscrambleAnswer();
+}
+
+function renderUnscrambleLetters() {
+  const container = document.getElementById('unscrambleLetters');
+  if (!container) return;
+  container.innerHTML = '';
+  unscrambleLetters.forEach((item, i) => {
+    const el = document.createElement('div');
+    el.className = 'unscramble-letter' + (item.used ? ' used' : '');
+    el.style.animationDelay = (i * 0.15) + 's';
+    el.textContent = item.letter;
+    el.addEventListener('click', () => addUnscrambleLetter(i));
+    container.appendChild(el);
+  });
+}
+
+function renderUnscrambleAnswer() {
+  const area = document.getElementById('unscrambleAnswerArea');
+  if (!area) return;
+  area.innerHTML = '';
+  if (unscrambleCurrent.length === 0) {
+    area.classList.add('empty-hint');
+    area.innerHTML = '<div style="color:#aaa;font-size:14px">Кликай на буквы, чтобы собрать слово</div>';
+    return;
+  }
+  area.classList.remove('empty-hint');
+  unscrambleCurrent.forEach((item, i) => {
+    const slot = document.createElement('div');
+    slot.className = 'unscramble-answer-slot';
+    slot.textContent = item.letter;
+    slot.addEventListener('click', () => removeUnscrambleLetter(i));
+    area.appendChild(slot);
+  });
+}
+
+function addUnscrambleLetter(idx) {
+  if (unscrambleLetters[idx].used) return;
+  unscrambleLetters[idx].used = true;
+  unscrambleCurrent.push({...unscrambleLetters[idx], pos: idx});
+  renderUnscrambleLetters();
+  renderUnscrambleAnswer();
+}
+
+function removeUnscrambleLetter(pos) {
+  const removed = unscrambleCurrent[pos];
+  unscrambleLetters[removed.pos].used = false;
+  unscrambleCurrent.splice(pos, 1);
+  renderUnscrambleLetters();
+  renderUnscrambleAnswer();
+}
+
+function resetUnscramble() {
+  unscrambleLetters.forEach(l => l.used = false);
+  unscrambleCurrent = [];
+  renderUnscrambleLetters();
+  renderUnscrambleAnswer();
+  const ans = document.getElementById('unscrambleAnswer');
+  if (ans) ans.textContent = '';
+}
+
+function checkUnscramble() {
+  const s = unscrambleOrder[unscrambleIndex];
+  const answer = unscrambleCurrent.map(l => l.letter).join('');
+  const answerEl = document.getElementById('unscrambleAnswer');
+  
+  if (answer.toLowerCase() === s.word.toLowerCase()) {
+    speak(s.word);
+    unscrambleCorrect++;
+    addScore(2);
+    answerEl.style.color = '#27ae60';
+    answerEl.textContent = '✅ Правильно!';
+    setTimeout(() => { unscrambleIndex++; renderUnscrambleCard(); }, 1500);
+  } else {
+    answerEl.style.color = '#e74c3c';
+    answerEl.textContent = `Ответ: ${s.word}`;
+    const area = document.getElementById('unscrambleAnswerArea');
+    area.classList.add('shake');
+    setTimeout(() => area.classList.remove('shake'), 500);
+    setTimeout(() => { unscrambleIndex++; renderUnscrambleCard(); }, 2500);
+  }
+}
+
+// ===== WORD SEARCH =====
+const WS_WORDS = ['ENGLISH','MATHS','GEOGRAPHY','PE','HISTORY','SCIENCE','ART','MUSIC'];
+let wsGrid = [];
+let wsFound = [];
+let wsSelectedCells = [];
+let wsSelecting = false;
+
+function initWordSearch() {
+  wsFound = [];
+  wsSelectedCells = [];
+  wsSelecting = false;
+  wsGrid = Array.from({length:10}, () => Array.from({length:10}, () => ''));
+  
+  WS_WORDS.forEach(word => {
+    let attempts = 0;
+    while (attempts < 200) {
+      const dir = Math.floor(Math.random() * 3);
+      let r, c, dr, dc;
+      if (dir === 0) { r = Math.floor(Math.random()*10); c = Math.floor(Math.random()*(10-word.length)); dr=0; dc=1; }
+      else if (dir === 1) { r = Math.floor(Math.random()*(10-word.length)); c = Math.floor(Math.random()*10); dr=1; dc=0; }
+      else { r = Math.floor(Math.random()*(10-word.length)); c = Math.floor(Math.random()*(10-word.length)); dr=1; dc=1; }
+      
+      let canPlace = true;
+      for (let k = 0; k < word.length; k++) {
+        if (wsGrid[r+k*dr][c+k*dc] !== '' && wsGrid[r+k*dr][c+k*dc] !== word[k]) { canPlace = false; break; }
+      }
+      if (canPlace) {
+        for (let k = 0; k < word.length; k++) wsGrid[r+k*dr][c+k*dc] = word[k];
+        break;
+      }
+      attempts++;
+    }
+  });
+  
+  const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  for (let r = 0; r < 10; r++) {
+    for (let c = 0; c < 10; c++) {
+      if (wsGrid[r][c] === '') wsGrid[r][c] = letters[Math.floor(Math.random()*26)];
+    }
+  }
+  
+  renderWSGrid();
+  renderWSWords();
+  document.getElementById('wsResult').textContent = '';
+}
+
+function renderWSGrid() {
+  const grid = document.getElementById('wsGrid');
+  grid.innerHTML = '';
+  for (let r = 0; r < 10; r++) {
+    for (let c = 0; c < 10; c++) {
+      const cell = document.createElement('div');
+      cell.className = 'ws-cell';
+      cell.textContent = wsGrid[r][c];
+      cell.dataset.r = r;
+      cell.dataset.c = c;
+      cell.addEventListener('mousedown', () => startWSSelect(r, c));
+      cell.addEventListener('mouseenter', () => continueWSSelect(r, c));
+      cell.addEventListener('mouseup', endWSSelect);
+      grid.appendChild(cell);
+    }
+  }
+}
+
+function renderWSWords() {
+  const container = document.getElementById('wsWords');
+  container.innerHTML = '';
+  WS_WORDS.forEach(w => {
+    const el = document.createElement('div');
+    el.className = 'ws-word' + (wsFound.includes(w) ? ' found' : '');
+    el.textContent = w;
+    container.appendChild(el);
+  });
+}
+
+function startWSSelect(r, c) {
+  wsSelecting = true;
+  wsSelectedCells = [{r, c}];
+  updateWSCellHighlight();
+}
+
+function continueWSSelect(r, c) {
+  if (!wsSelecting) return;
+  wsSelectedCells = [{r: wsSelectedCells[0].r, c: wsSelectedCells[0].c}, {r, c}];
+  updateWSCellHighlight();
+}
+
+function endWSSelect() {
+  wsSelecting = false;
+  if (wsSelectedCells.length >= 2) {
+    const r1 = wsSelectedCells[0].r, c1 = wsSelectedCells[0].c;
+    const r2 = wsSelectedCells[1].r, c2 = wsSelectedCells[1].c;
+    const dr = r2 - r1, dc = c2 - c1;
+    const len = Math.max(Math.abs(dr), Math.abs(dc)) + 1;
+    const stepR = dr === 0 ? 0 : dr / Math.abs(dr);
+    const stepC = dc === 0 ? 0 : dc / Math.abs(dc);
+    
+    let wordStr = '';
+    const cells = [];
+    for (let k = 0; k < len; k++) {
+      const rr = r1 + k * stepR;
+      const cc = c1 + k * stepC;
+      wordStr += wsGrid[rr][cc];
+      cells.push({r: rr, c: cc});
+    }
+    
+    const revStr = wordStr.split('').reverse().join('');
+    if (WS_WORDS.includes(wordStr) && !wsFound.includes(wordStr)) {
+      wsFound.push(wordStr);
+      markWSFound(cells);
+      addScore(3);
+      renderWSWords();
+      if (wsFound.length === WS_WORDS.length) document.getElementById('wsResult').textContent = '🎉 Все слова найдены!';
+    } else if (WS_WORDS.includes(revStr) && !wsFound.includes(revStr)) {
+      wsFound.push(revStr);
+      markWSFound(cells);
+      addScore(3);
+      renderWSWords();
+      if (wsFound.length === WS_WORDS.length) document.getElementById('wsResult').textContent = '🎉 Все слова найдены!';
+    }
+  }
+  clearWSHighlight();
+  wsSelectedCells = [];
+}
+
+function updateWSCellHighlight() {
+  clearWSHighlight();
+  const r1 = wsSelectedCells[0].r, c1 = wsSelectedCells[0].c;
+  const r2 = wsSelectedCells[1].r, c2 = wsSelectedCells[1].c;
+  const dr = r2 - r1, dc = c2 - c1;
+  const len = Math.max(Math.abs(dr), Math.abs(dc)) + 1;
+  const stepR = dr === 0 ? 0 : dr / Math.abs(dr);
+  const stepC = dc === 0 ? 0 : dc / Math.abs(dc);
+  
+  for (let k = 0; k < len; k++) {
+    const rr = r1 + k * stepR;
+    const cc = c1 + k * stepC;
+    const cell = document.querySelector(`.ws-cell[data-r="${rr}"][data-c="${cc}"]`);
+    if (cell) cell.classList.add('selected');
+  }
+}
+
+function clearWSHighlight() {
+  document.querySelectorAll('.ws-cell.selected').forEach(c => c.classList.remove('selected'));
+}
+
+function markWSFound(cells) {
+  cells.forEach(({r, c}) => {
+    const cell = document.querySelector(`.ws-cell[data-r="${r}"][data-c="${c}"]`);
+    if (cell) cell.classList.add('found');
+  });
+}
+
+// ===== AUDIO BINGO =====
+let bingoOrder = [];
+let bingoIndex = 0;
+let bingoCards = [];
+
+function initAudioBingo() {
+  bingoOrder = shuffle([...SUBJECTS]);
+  bingoIndex = 0;
+  bingoCards = shuffle([...SUBJECTS]);
+  
+  const grid = document.getElementById('bingoGrid');
+  grid.innerHTML = '';
+  bingoCards.forEach((s, i) => {
+    const card = document.createElement('div');
+    card.className = 'bingo-card';
+    card.innerHTML = `<img src="${s.image}" alt="${s.word}">`;
+    card.dataset.id = s.id;
+    card.addEventListener('click', () => checkBingoCard(card, s.id));
+    grid.appendChild(card);
+  });
+  
+  document.getElementById('bingoStatus').innerHTML = 'Нажми 🔊 чтобы услышать слово';
+  document.getElementById('bingoStatus').className = 'bingo-status';
+}
+
+function playBingoWord() {
+  if (bingoIndex >= bingoOrder.length) return;
+  const s = bingoOrder[bingoIndex];
+  speak(s.word);
+  document.getElementById('bingoStatus').textContent = `Слово ${bingoIndex + 1} из ${bingoOrder.length}`;
+}
+
+function checkBingoCard(card, id) {
+  if (bingoIndex >= bingoOrder.length) return;
+  if (id === bingoOrder[bingoIndex].id) {
+    card.classList.add('correct');
+    addScore(2);
+    bingoIndex++;
+    if (bingoIndex >= bingoOrder.length) {
+      document.getElementById('bingoStatus').innerHTML = '<span class="bingo-bingo">🎉 БИНГО!</span>';
+      addScore(5);
+    } else {
+      document.getElementById('bingoStatus').textContent = '✅ Правильно! Нажми 🔊 для следующего';
+      setTimeout(() => playBingoWord(), 1000);
+    }
+  } else {
+    card.classList.add('shake');
+    card.classList.add('wrong');
+    setTimeout(() => { card.classList.remove('shake'); card.classList.remove('wrong'); }, 500);
+  }
+}
+
+// ===== QUIZ =====
+let quizQuestions = [];
+let quizCurrent = 0;
+let quizScore = 0;
+
+function initQuiz() {
+  quizQuestions = shuffle([...SUBJECTS]).map(s => {
+    const wrong = shuffle(SUBJECTS.filter(x => x.id !== s.id)).slice(0, 3);
+    const options = shuffle([s, ...wrong]);
+    return {subject: s, options};
+  });
+  quizCurrent = 0;
+  quizScore = 0;
+  renderQuizQuestion();
+}
+
+function renderQuizQuestion() {
+  const container = document.getElementById('quizContainer');
+  if (quizCurrent >= quizQuestions.length) {
+    container.innerHTML = `<div class="bounce-in"><div style="font-size:60px;margin-bottom:16px">🏆</div><div style="font-size:28px;font-weight:700;color:#333;margin-bottom:8px">Квиз завершён!</div><div style="font-size:20px;color:#667eea;font-weight:700">Правильно: ${quizScore} из ${quizQuestions.length}</div></div>`;
+    return;
+  }
+  const q = quizQuestions[quizCurrent];
+  container.innerHTML = `
+    <div class="quiz-progress">Вопрос ${quizCurrent + 1} из ${quizQuestions.length}</div>
+    <img class="quiz-image" src="${q.subject.image}" alt="${q.subject.word}">
+    <div class="quiz-question">Choose the correct word:</div>
+    <div class="quiz-options">
+      ${q.options.map(o => `<button class="quiz-option" data-id="${o.id}" onclick="answerQuiz(this,'${o.id}','${q.subject.id}')">${o.word}</button>`).join('')}
+    </div>
+    <button class="quiz-next" id="quizNext" onclick="nextQuiz()">Следующий вопрос →</button>`;
+}
+
+function answerQuiz(btn, selectedId, correctId) {
+  const buttons = document.querySelectorAll('.quiz-option');
+  buttons.forEach(b => b.classList.add('disabled'));
+  
+  if (selectedId === correctId) {
+    btn.classList.add('correct');
+    quizScore++;
+    addScore(2);
+  } else {
+    btn.classList.add('wrong');
+    btn.classList.add('shake');
+    buttons.forEach(b => { if (b.dataset.id === correctId) b.classList.add('correct'); });
+  }
+  document.getElementById('quizNext').classList.add('show');
+}
+
+function nextQuiz() {
+  quizCurrent++;
+  renderQuizQuestion();
+}
+
+// ===== MATCHING =====
+let matchLeftItems = [];
+let matchRightItems = [];
+let matchSelectedLeft = null;
+let matchPairsFound = 0;
+
+function initMatching() {
+  matchSelectedLeft = null;
+  matchPairsFound = 0;
+  matchLeftItems = shuffle([...SUBJECTS]);
+  matchRightItems = shuffle([...SUBJECTS]);
+  
+  const leftCol = document.getElementById('matchLeft');
+  const rightCol = document.getElementById('matchRight');
+  leftCol.innerHTML = '';
+  rightCol.innerHTML = '';
+  document.getElementById('matchResult').textContent = '';
+  
+  matchLeftItems.forEach(s => {
+    const el = document.createElement('div');
+    el.className = 'pair-item';
+    el.dataset.id = s.id;
+    el.innerHTML = `<img src="${s.image}" alt="${s.word}"><div class="pair-label">${s.word}</div>`;
+    el.addEventListener('click', () => selectMatchLeft(el, s.id));
+    leftCol.appendChild(el);
+  });
+  
+  matchRightItems.forEach(s => {
+    const el = document.createElement('div');
+    el.className = 'pair-item';
+    el.dataset.id = s.id;
+    el.innerHTML = `<img src="${s.image}" alt="${s.word}"><div class="pair-label">${s.translation}</div>`;
+    el.addEventListener('click', () => selectMatchRight(el, s.id));
+    rightCol.appendChild(el);
+  });
+}
+
+function selectMatchLeft(el, id) {
+  if (el.classList.contains('matched')) return;
+  document.querySelectorAll('#matchLeft .pair-item').forEach(e => e.classList.remove('selected'));
+  el.classList.add('selected');
+  matchSelectedLeft = {el, id};
+}
+
+function selectMatchRight(el, id) {
+  if (el.classList.contains('matched') || !matchSelectedLeft) return;
+  
+  if (matchSelectedLeft.id === id) {
+    matchSelectedLeft.el.classList.remove('selected');
+    matchSelectedLeft.el.classList.add('matched');
+    el.classList.add('matched');
+    speak(SUBJECTS.find(s => s.id === id).word);
+    matchPairsFound++;
+    addScore(2);
+    if (matchPairsFound === 8) {
+      document.getElementById('matchResult').textContent = '🎉 Все пары найдены!';
+    }
+  } else {
+    el.classList.add('shake', 'wrong-match');
+    matchSelectedLeft.el.classList.add('shake');
+    setTimeout(() => {
+      el.classList.remove('shake', 'wrong-match');
+      matchSelectedLeft.el.classList.remove('shake', 'selected');
+    }, 500);
+  }
+  matchSelectedLeft = null;
+}
+
+// ===== PAIRING =====
+let pairLeftItems = [];
+let pairRightItems = [];
+let pairSelectedLeft = null;
+let pairPairsFound = 0;
+
+function initPairing() {
+  pairSelectedLeft = null;
+  pairPairsFound = 0;
+  pairLeftItems = shuffle([...SUBJECTS]);
+  pairRightItems = shuffle([...SUBJECTS]);
+  
+  const leftCol = document.getElementById('pairLeft');
+  const rightCol = document.getElementById('pairRight');
+  leftCol.innerHTML = '';
+  rightCol.innerHTML = '';
+  document.getElementById('pairResult').textContent = '';
+  
+  pairLeftItems.forEach(s => {
+    const el = document.createElement('div');
+    el.className = 'pair-item';
+    el.dataset.id = s.id;
+    el.innerHTML = `<img src="${s.image}" alt="${s.word}"><div class="pair-label">${s.word}</div>`;
+    el.addEventListener('click', () => selectPairLeft(el, s.id));
+    leftCol.appendChild(el);
+  });
+  
+  pairRightItems.forEach(s => {
+    const el = document.createElement('div');
+    el.className = 'pair-item';
+    el.dataset.id = s.id;
+    el.innerHTML = `<div class="pair-sound-icon">🔊</div><div class="pair-label">Слушай</div>`;
+    el.addEventListener('click', () => selectPairRight(el, s.id));
+    rightCol.appendChild(el);
+  });
+}
+
+function selectPairLeft(el, id) {
+  if (el.classList.contains('matched')) return;
+  document.querySelectorAll('#pairLeft .pair-item').forEach(e => e.classList.remove('selected'));
+  el.classList.add('selected');
+  pairSelectedLeft = {el, id};
+}
+
+function selectPairRight(el, id) {
+  if (el.classList.contains('matched') || !pairSelectedLeft) return;
+  
+  if (pairSelectedLeft.id === id) {
+    pairSelectedLeft.el.classList.remove('selected');
+    pairSelectedLeft.el.classList.add('matched');
+    el.classList.add('matched');
+    speak(SUBJECTS.find(s => s.id === id).word);
+    pairPairsFound++;
+    addScore(2);
+    if (pairPairsFound === 8) {
+      document.getElementById('pairResult').textContent = '🎉 Все пары найдены!';
+    }
+  } else {
+    el.classList.add('shake', 'wrong-match');
+    pairSelectedLeft.el.classList.add('shake');
+    setTimeout(() => {
+      el.classList.remove('shake', 'wrong-match');
+      pairSelectedLeft.el.classList.remove('shake', 'selected');
+    }, 500);
+  }
+  pairSelectedLeft = null;
+}
+
+// ===== WRITING =====
+let writeOrder = [];
+let writeIndex = 0;
+let writeCorrect = 0;
+
+function initWriting() {
+  writeOrder = shuffle([...SUBJECTS]);
+  writeIndex = 0;
+  writeCorrect = 0;
+  renderWriteCard();
+}
+
+function renderWriteCard() {
+  const container = document.getElementById('writeContainer');
+  if (writeIndex >= writeOrder.length) {
+    container.innerHTML = `<div class="bounce-in"><div style="font-size:60px;margin-bottom:16px">✍️</div><div style="font-size:28px;font-weight:700;color:#333;margin-bottom:8px">Задание завершено!</div><div style="font-size:20px;color:#667eea;font-weight:700">Правильно: ${writeCorrect} из ${writeOrder.length}</div></div>`;
+    return;
+  }
+  const s = writeOrder[writeIndex];
+  const hint = s.word.charAt(0) + '_'.repeat(s.word.length - 1);
+  container.innerHTML = `
+    <img class="write-image" src="${s.image}" alt="${s.word}">
+    <div class="write-hint">${hint}</div>
+    <div class="write-translation">${s.translation}</div>
+    <div class="write-transcription">${s.transcription}</div>
+    <input type="text" class="write-input" id="writeInput" placeholder="Введи слово..." autocomplete="off">
+    <div style="margin-top:16px"><button class="check-btn" onclick="checkWriting()">Проверить</button></div>
+    <div class="write-counter">Правильно: ${writeCorrect} из ${writeOrder.length}</div>
+    <div class="write-answer" id="writeAnswer"></div>`;
+  
+  document.getElementById('writeInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') checkWriting();
+  });
+  setTimeout(() => document.getElementById('writeInput').focus(), 100);
+}
+
+function checkWriting() {
+  const s = writeOrder[writeIndex];
+  const input = document.getElementById('writeInput');
+  const val = input.value.trim();
+  
+  if (val.toLowerCase() === s.word.toLowerCase()) {
+    input.classList.add('correct');
+    speak(s.word);
+    writeCorrect++;
+    addScore(2);
+    setTimeout(() => { writeIndex++; renderWriteCard(); }, 1500);
+  } else {
+    input.classList.add('wrong');
+    input.classList.add('shake');
+    document.getElementById('writeAnswer').textContent = `Ответ: ${s.word}`;
+    setTimeout(() => { writeIndex++; renderWriteCard(); }, 2000);
+  }
+}
+
+// ===== SPEAKING =====
+let speakOrder = [];
+let speakIndex = 0;
+
+function initSpeaking() {
+  speakOrder = shuffle([...SUBJECTS]);
+  speakIndex = 0;
+  renderSpeakCard();
+}
+
+function renderSpeakCard() {
+  const container = document.getElementById('speakContainer');
+  if (speakIndex >= speakOrder.length) {
+    container.innerHTML = `<div class="bounce-in"><div style="font-size:60px;margin-bottom:16px">🎤</div><div style="font-size:28px;font-weight:700;color:#333;margin-bottom:8px">Все слова произнесены!</div><button class="speak-next" onclick="initSpeaking()">Начать заново</button></div>`;
+    return;
+  }
+  const s = speakOrder[speakIndex];
+  container.innerHTML = `
+    <div class="speak-card">
+      <img class="speak-image" src="${s.image}" alt="${s.word}">
+      <div class="speak-word">${s.word}</div>
+      <div class="speak-transcription">${s.transcription}</div>
+      <div class="speak-translation">${s.translation}</div>
+      <button class="mic-btn" id="micBtn" onclick="doSpeaking('${s.word}')">🎤</button>
+      <div class="speak-status" id="speakStatus">Нажми 🎤 чтобы послушать произношение</div>
+    </div>
+    <div class="speak-tips">
+      <h3>💡 Советы:</h3>
+      <ul>
+        <li>👂 Послушай произношение слова</li>
+        <li>📖 Транскрипция: ${s.transcription}</li>
+        <li>📝 Перевод: ${s.translation}</li>
+        <li>💬 Пример: "I like ${s.word}"</li>
+        <li>💬 Пример: "My favourite subject is ${s.word}"</li>
+      </ul>
+    </div>
+    <button class="speak-next" onclick="nextSpeaking()">Следующее слово →</button>`;
+}
+
+function doSpeaking(word) {
+  const btn = document.getElementById('micBtn');
+  const status = document.getElementById('speakStatus');
+  btn.classList.add('recording');
+  speak(word);
+  status.textContent = '🔴 Произнеси слово...';
+  addScore(1);
+  
+  setTimeout(() => {
+    btn.classList.remove('recording');
+    status.textContent = '✅ Отлично!';
+    status.classList.add('pulse');
+  }, 2000);
+}
+
+function nextSpeaking() {
+  speakIndex++;
+  renderSpeakCard();
+}
+
+// ===== LABELLED DIAGRAM =====
+function initDiagram() {
+  const grid = document.getElementById('diagramGrid');
+  grid.innerHTML = '';
+  document.getElementById('diagramResult').textContent = '';
+  
+  shuffle([...SUBJECTS]).forEach((s, i) => {
+    const item = document.createElement('div');
+    item.className = 'diagram-item bounce-in';
+    item.style.animationDelay = (i * 0.1) + 's';
+    item.innerHTML = `
+      <img src="${s.image}" alt="${s.word}">
+      <input type="text" class="diagram-input" data-id="${s.id}" placeholder="Введи слово..." autocomplete="off">`;
+    grid.appendChild(item);
+  });
+}
+
+function checkDiagram() {
+  const inputs = document.querySelectorAll('.diagram-input');
+  let correct = 0;
+  
+  inputs.forEach(input => {
+    const id = input.dataset.id;
+    const subject = SUBJECTS.find(s => s.id === id);
+    const val = input.value.trim().toLowerCase();
+    
+    if (val === subject.word.toLowerCase()) {
+      input.classList.add('correct');
+      input.classList.remove('wrong');
+      correct++;
+    } else {
+      input.classList.add('wrong');
+      input.classList.remove('correct');
+      input.classList.add('shake');
+      setTimeout(() => input.classList.remove('shake'), 500);
+    }
+  });
+  
+  addScore(correct * 2);
+  document.getElementById('diagramResult').textContent = `Правильно: ${correct} из 8`;
+  
+  if (correct === 8) {
+    setTimeout(() => showResult('🎉', 'Все предметы подписаны верно!', 16), 500);
+  }
+}
+
+// ===== MEMORY GAME =====
+let memoryCards = [];
+let memoryFlipped = [];
+let memoryMatched = 0;
+let memoryLocked = false;
+
+function initMemory() {
+  memoryCards = [];
+  memoryFlipped = [];
+  memoryMatched = 0;
+  memoryLocked = false;
+  
+  const grid = document.getElementById('memoryGrid');
+  grid.innerHTML = '';
+  document.getElementById('memoryResult').textContent = '';
+  
+  SUBJECTS.forEach(s => {
+    memoryCards.push({id: s.id, type: 'word', content: s.word});
+    memoryCards.push({id: s.id, type: 'image', content: s.image});
+  });
+  
+  memoryCards = shuffle(memoryCards);
+  
+  memoryCards.forEach((card, i) => {
+    const cardEl = document.createElement('div');
+    cardEl.className = 'memory-card';
+    cardEl.dataset.index = i;
+    cardEl.innerHTML = `
+      <div class="memory-card-inner">
+        <div class="memory-card-front">?</div>
+        <div class="memory-card-back">
+          ${card.type === 'word' ? `<div class="memory-word">${card.content}</div>` : `<img src="${card.content}" alt="">`}
+        </div>
+      </div>`;
+    cardEl.addEventListener('click', () => flipMemoryCard(cardEl, i));
+    grid.appendChild(cardEl);
+  });
+}
+
+function flipMemoryCard(cardEl, index) {
+  if (memoryLocked || cardEl.classList.contains('flipped') || cardEl.classList.contains('matched')) return;
+  
+  cardEl.classList.add('flipped');
+  memoryFlipped.push({el: cardEl, index: index, data: memoryCards[index]});
+  
+  if (memoryFlipped.length === 2) {
+    memoryLocked = true;
+    const [first, second] = memoryFlipped;
+    
+    if (first.data.id === second.data.id && first.data.type !== second.data.type) {
+      setTimeout(() => {
+        first.el.classList.add('matched');
+        second.el.classList.add('matched');
+        speak(SUBJECTS.find(s => s.id === first.data.id).word);
+        memoryMatched++;
+        addScore(2);
+        memoryFlipped = [];
+        memoryLocked = false;
+        
+        if (memoryMatched === 8) {
+          document.getElementById('memoryResult').textContent = '🎉 Все пары найдены!';
+          setTimeout(() => showResult('🧠', 'Отличная память!', 16), 500);
+        }
+      }, 500);
+    } else {
+      setTimeout(() => {
+        first.el.classList.remove('flipped');
+        second.el.classList.remove('flipped');
+        memoryFlipped = [];
+        memoryLocked = false;
+      }, 1000);
+    }
+  }
+}
+
+// ===== ROCKET LAUNCH =====
+let rocketQuestions = [];
+let rocketCurrent = 0;
+let rocketCorrect = 0;
+
+function initRocket() {
+  rocketQuestions = shuffle([...SUBJECTS]).map(s => {
+    const wrong = shuffle(SUBJECTS.filter(x => x.id !== s.id)).slice(0, 3);
+    const options = shuffle([s, ...wrong]);
+    return {subject: s, options};
+  });
+  rocketCurrent = 0;
+  rocketCorrect = 0;
+  
+  document.getElementById('rocket').style.bottom = '20px';
+  document.getElementById('rocketProgressFill').style.height = '0%';
+  
+  renderRocketQuestion();
+}
+
+function renderRocketQuestion() {
+  const container = document.getElementById('rocketQuestion');
+  
+  if (rocketCurrent >= rocketQuestions.length) {
+    container.innerHTML = `<div class="bounce-in"><div style="font-size:60px;margin-bottom:16px">⭐</div><div style="font-size:28px;font-weight:700;color:#333;margin-bottom:8px">Ракета достигла звезды!</div><div style="font-size:20px;color:#667eea;font-weight:700">Правильно: ${rocketCorrect} из ${rocketQuestions.length}</div></div>`;
+    return;
+  }
+  
+  const q = rocketQuestions[rocketCurrent];
+  container.innerHTML = `
+    <img src="${q.subject.image}" alt="${q.subject.word}">
+    <div class="rocket-question-text">${q.subject.translation}</div>
+    <div class="rocket-options">
+      ${q.options.map(o => `<button class="rocket-option" data-id="${o.id}" onclick="answerRocket(this,'${o.id}','${q.subject.id}')">${o.word}</button>`).join('')}
+    </div>`;
+}
+
+function answerRocket(btn, selectedId, correctId) {
+  const buttons = document.querySelectorAll('.rocket-option');
+  buttons.forEach(b => b.classList.add('disabled'));
+  
+  if (selectedId === correctId) {
+    btn.classList.add('correct');
+    rocketCorrect++;
+    addScore(2);
+    
+    const progress = ((rocketCurrent + 1) / rocketQuestions.length) * 100;
+    document.getElementById('rocketProgressFill').style.height = progress + '%';
+    document.getElementById('rocket').style.bottom = (20 + progress * 3) + 'px';
+    
+    speak(SUBJECTS.find(s => s.id === correctId).word);
+  } else {
+    btn.classList.add('wrong');
+    btn.classList.add('shake');
+    buttons.forEach(b => { if (b.dataset.id === correctId) b.classList.add('correct'); });
+  }
+  
+  setTimeout(() => {
+    rocketCurrent++;
+    renderRocketQuestion();
+  }, 1500);
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  showScreen('home');
+});
+</script>
+</body>
+</html>
